@@ -1,0 +1,58 @@
+Build a full-stack QA Test Automation Dashboard web application.
+
+PURPOSE:
+A tool where a QA engineer can define test cases, run automated tests against a sample target application, and view results on a live dashboard. This should look and feel like a professional internal QA tool a real company would use.
+
+TECH STACK:
+- Frontend: React + TypeScript + Tailwind CSS
+- Backend: Node.js + Express (REST API)
+- Database: Replit DB or a lightweight SQLite/Postgres database for storing test cases, test runs, and results
+- Test execution engine: Use Playwright (Node) to run actual browser-based UI tests, and a simple HTTP client (axios/fetch) for API-based tests
+- Real-time updates: Use WebSockets (socket.io) so test run status/logs update live on the dashboard instead of requiring a page refresh
+
+CORE FEATURES:
+
+1. Test Case Management
+   - Create, edit, delete test cases
+   - Each test case has: title, description, type (UI or API), target URL/endpoint, expected result, priority (Low/Medium/High/Critical), status (Active/Draft/Deprecated)
+   - List view with filters by type, priority, and status
+   - Search bar to find test cases by title
+
+2. Test Suites
+   - Group multiple test cases into a named "Test Suite" (e.g., "Login Flow Suite", "Checkout API Suite")
+   - Ability to add/remove test cases from a suite
+
+3. Test Execution
+   - "Run Test" button on individual test cases and "Run Suite" button on suites
+   - When triggered, the backend actually executes the test:
+     - For UI tests: use Playwright to open a headless browser, navigate to the target URL, and check for expected elements/text
+     - For API tests: send an HTTP request to the target endpoint and validate status code/response body against expected result
+   - Show a live "Running..." status with streaming logs via WebSocket while the test executes
+   - On completion, mark result as Pass or Fail, store execution time, and save the run to history
+
+4. Dashboard / Reports Page
+   - Summary cards: Total Test Cases, Pass Rate %, Tests Run Today, Failed Tests
+   - A chart showing pass/fail trend over the last 7 runs (use Recharts)
+   - Recent Test Runs table: test name, status, duration, timestamp, with a "View Details" link
+   - Test run detail view showing full logs/output for that specific run
+
+5. Sample Target App for Testing
+   - Include a tiny separate demo page/app within the project (e.g., a simple login form and a couple of API endpoints) so the automated tests actually have something real to run against. This proves the tool works end-to-end.
+
+DESIGN REQUIREMENTS:
+- Clean, professional dashboard UI — sidebar navigation (Dashboard, Test Cases, Suites, Reports), top bar with app name
+- Use a dark-mode-friendly color scheme with clear pass (green) / fail (red) / running (yellow/blue) status indicators
+- Responsive layout that works on smaller screens too
+- Use cards, tables, and subtle shadows — avoid generic default styling, make it look like a real internal enterprise tool
+
+DATA MODEL (rough):
+- TestCase: id, title, description, type, targetUrl, expectedResult, priority, status, createdAt
+- TestSuite: id, name, testCaseIds[]
+- TestRun: id, testCaseId or suiteId, status (pass/fail/running), logs, startedAt, completedAt, durationMs
+
+DELIVERABLES:
+- Fully working app with the sample target pages included, so a recruiter can click "Run Test" and see it actually pass/fail live
+- Seed the database with 5-6 example test cases (mix of UI and API, mix of pass/fail scenarios) so the dashboard looks populated on first load
+- Include a README.md explaining what the project does, the tech stack, and how to run it locally
+
+Build this step by step: first set up the backend API and data model, then the test execution engine with Playwright, then the frontend dashboard UI, then wire up WebSocket live updates, and finally seed sample data and the demo target app.

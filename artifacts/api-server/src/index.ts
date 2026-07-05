@@ -1,5 +1,8 @@
+import { createServer } from "http";
+import { Server as SocketServer } from "socket.io";
 import app from "./app";
 import { logger } from "./lib/logger";
+import { setSocketServer } from "./lib/testExecutor";
 
 const rawPort = process.env["PORT"];
 
@@ -15,11 +18,25 @@ if (Number.isNaN(port) || port <= 0) {
   throw new Error(`Invalid PORT value: "${rawPort}"`);
 }
 
-app.listen(port, (err) => {
-  if (err) {
-    logger.error({ err }, "Error listening on port");
-    process.exit(1);
-  }
+const httpServer = createServer(app);
 
+const io = new SocketServer(httpServer, {
+  path: "/ws/socket.io",
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"],
+  },
+});
+
+setSocketServer(io);
+
+io.on("connection", (socket) => {
+  logger.info({ socketId: socket.id }, "WebSocket client connected");
+  socket.on("disconnect", () => {
+    logger.info({ socketId: socket.id }, "WebSocket client disconnected");
+  });
+});
+
+httpServer.listen(port, () => {
   logger.info({ port }, "Server listening");
 });

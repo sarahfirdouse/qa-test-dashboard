@@ -3,13 +3,24 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: QA Test Automation Dashboard API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: testCases
+    description: Test case management
+  - name: testSuites
+    description: Test suite management
+  - name: testRuns
+    description: Test execution and results
+  - name: stats
+    description: Dashboard statistics
+  - name: demo
+    description: Demo target application endpoints
+
 paths:
   /healthz:
     get:
@@ -24,6 +35,432 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ── Test Cases ─────────────────────────────────────────────────────────────
+  /test-cases:
+    get:
+      operationId: listTestCases
+      tags: [testCases]
+      summary: List test cases
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [ui, api]
+        - name: priority
+          in: query
+          schema:
+            type: string
+            enum: [low, medium, high, critical]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, draft, deprecated]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of test cases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestCase"
+    post:
+      operationId: createTestCase
+      tags: [testCases]
+      summary: Create a test case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestCaseInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestCase"
+
+  /test-cases/{id}:
+    get:
+      operationId: getTestCase
+      tags: [testCases]
+      summary: Get a test case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Test case
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestCase"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTestCase
+      tags: [testCases]
+      summary: Update a test case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestCaseUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestCase"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTestCase
+      tags: [testCases]
+      summary: Delete a test case
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  # ── Test Suites ────────────────────────────────────────────────────────────
+  /test-suites:
+    get:
+      operationId: listTestSuites
+      tags: [testSuites]
+      summary: List test suites
+      responses:
+        "200":
+          description: List of test suites
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestSuite"
+    post:
+      operationId: createTestSuite
+      tags: [testSuites]
+      summary: Create a test suite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestSuiteInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestSuite"
+
+  /test-suites/{id}:
+    get:
+      operationId: getTestSuite
+      tags: [testSuites]
+      summary: Get a test suite with its test cases
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Test suite with test cases
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestSuiteDetail"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateTestSuite
+      tags: [testSuites]
+      summary: Update a test suite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestSuiteUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestSuite"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteTestSuite
+      tags: [testSuites]
+      summary: Delete a test suite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /test-suites/{id}/test-cases:
+    post:
+      operationId: addTestCaseToSuite
+      tags: [testSuites]
+      summary: Add a test case to a suite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SuiteTestCaseLink"
+      responses:
+        "200":
+          description: Added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestSuiteDetail"
+
+  /test-suites/{id}/test-cases/{testCaseId}:
+    delete:
+      operationId: removeTestCaseFromSuite
+      tags: [testSuites]
+      summary: Remove a test case from a suite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: testCaseId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Removed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestSuiteDetail"
+
+  /test-suites/{id}/run:
+    post:
+      operationId: runTestSuite
+      tags: [testSuites]
+      summary: Run all tests in a suite
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "202":
+          description: Suite run started
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestRun"
+
+  # ── Test Runs ──────────────────────────────────────────────────────────────
+  /test-runs:
+    get:
+      operationId: listTestRuns
+      tags: [testRuns]
+      summary: List recent test runs
+      parameters:
+        - name: testCaseId
+          in: query
+          schema:
+            type: integer
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of test runs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TestRun"
+    post:
+      operationId: createTestRun
+      tags: [testRuns]
+      summary: Trigger a test run for a single test case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TestRunInput"
+      responses:
+        "202":
+          description: Test run started
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestRun"
+
+  /test-runs/{id}:
+    get:
+      operationId: getTestRun
+      tags: [testRuns]
+      summary: Get a test run with full logs
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Test run detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TestRunDetail"
+        "404":
+          description: Not found
+
+  # ── Dashboard Stats ────────────────────────────────────────────────────────
+  /stats:
+    get:
+      operationId: getDashboardStats
+      tags: [stats]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /stats/trend:
+    get:
+      operationId: getRunTrend
+      tags: [stats]
+      summary: Get pass/fail trend for the last N runs
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Run trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TrendPoint"
+
+  # ── Demo Target App ────────────────────────────────────────────────────────
+  /demo/status:
+    get:
+      operationId: getDemoStatus
+      tags: [demo]
+      summary: Demo app status endpoint (used as a test target)
+      responses:
+        "200":
+          description: Demo status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoStatus"
+
+  /demo/login:
+    post:
+      operationId: demoLogin
+      tags: [demo]
+      summary: Demo login endpoint (used as a test target)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DemoLoginInput"
+      responses:
+        "200":
+          description: Login success
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DemoLoginResult"
+        "401":
+          description: Invalid credentials
+
+  /demo/products:
+    get:
+      operationId: getDemoProducts
+      tags: [demo]
+      summary: Demo products list endpoint (used as a test target)
+      responses:
+        "200":
+          description: Products list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DemoProduct"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +471,293 @@ components:
       required:
         - status
 
+    # ── Test Case ─────────────────────────────────────────────────────────────
+    TestCase:
+      type: object
+      required: [id, title, description, type, targetUrl, expectedResult, priority, status, createdAt]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum: [ui, api]
+        targetUrl:
+          type: string
+        expectedResult:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [active, draft, deprecated]
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TestCaseInput:
+      type: object
+      required: [title, description, type, targetUrl, expectedResult, priority]
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        type:
+          type: string
+          enum: [ui, api]
+        targetUrl:
+          type: string
+        expectedResult:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [active, draft, deprecated]
+
+    TestCaseUpdate:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+        description:
+          type: string
+        type:
+          type: string
+          enum: [ui, api]
+        targetUrl:
+          type: string
+        expectedResult:
+          type: string
+        priority:
+          type: string
+          enum: [low, medium, high, critical]
+        status:
+          type: string
+          enum: [active, draft, deprecated]
+
+    # ── Test Suite ────────────────────────────────────────────────────────────
+    TestSuite:
+      type: object
+      required: [id, name, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        testCaseCount:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TestSuiteDetail:
+      type: object
+      required: [id, name, createdAt, testCases]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        testCases:
+          type: array
+          items:
+            $ref: "#/components/schemas/TestCase"
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+
+    TestSuiteInput:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+
+    TestSuiteUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+        description:
+          type: string
+
+    SuiteTestCaseLink:
+      type: object
+      required: [testCaseId]
+      properties:
+        testCaseId:
+          type: integer
+
+    # ── Test Run ──────────────────────────────────────────────────────────────
+    TestRun:
+      type: object
+      required: [id, testCaseId, status, startedAt]
+      properties:
+        id:
+          type: integer
+        testCaseId:
+          type: integer
+        testCaseTitle:
+          type: ["string", "null"]
+        testCaseType:
+          type: ["string", "null"]
+        suiteRunId:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [running, pass, fail]
+        durationMs:
+          type: ["integer", "null"]
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: ["string", "null"]
+
+    TestRunDetail:
+      type: object
+      required: [id, testCaseId, status, startedAt, logs]
+      properties:
+        id:
+          type: integer
+        testCaseId:
+          type: integer
+        testCase:
+          $ref: "#/components/schemas/TestCase"
+        suiteRunId:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [running, pass, fail]
+        logs:
+          type: string
+        durationMs:
+          type: ["integer", "null"]
+        startedAt:
+          type: string
+          format: date-time
+        completedAt:
+          type: ["string", "null"]
+
+    TestRunInput:
+      type: object
+      required: [testCaseId]
+      properties:
+        testCaseId:
+          type: integer
+
+    # ── Dashboard Stats ───────────────────────────────────────────────────────
+    DashboardStats:
+      type: object
+      required: [totalTestCases, passRate, testsRunToday, failedTests, totalRuns]
+      properties:
+        totalTestCases:
+          type: integer
+        passRate:
+          type: number
+        testsRunToday:
+          type: integer
+        failedTests:
+          type: integer
+        totalRuns:
+          type: integer
+        activeTestCases:
+          type: integer
+        recentRuns:
+          type: array
+          items:
+            $ref: "#/components/schemas/TestRun"
+
+    TrendPoint:
+      type: object
+      required: [runNumber, pass, fail, total]
+      properties:
+        runNumber:
+          type: integer
+        label:
+          type: string
+        pass:
+          type: integer
+        fail:
+          type: integer
+        total:
+          type: integer
+
+    # ── Demo App ──────────────────────────────────────────────────────────────
+    DemoStatus:
+      type: object
+      required: [status, version, timestamp]
+      properties:
+        status:
+          type: string
+        version:
+          type: string
+        timestamp:
+          type: string
+
+    DemoLoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    DemoLoginResult:
+      type: object
+      required: [success, token, user]
+      properties:
+        success:
+          type: boolean
+        token:
+          type: string
+        user:
+          type: object
+          properties:
+            id:
+              type: integer
+            username:
+              type: string
+            role:
+              type: string
+          required: [id, username, role]
+
+    DemoProduct:
+      type: object
+      required: [id, name, price, inStock]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        price:
+          type: number
+        inStock:
+          type: boolean

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "QA Test Dashboard"
+version = "1.0.0"
+id = "artifacts/qa-dashboard"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20535
+
+[services.development]
+run = "pnpm --filter @workspace/qa-dashboard run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/qa-dashboard", "run", "build" ]
+publicDir = "artifacts/qa-dashboard/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20535"
+BASE_PATH = "/"
