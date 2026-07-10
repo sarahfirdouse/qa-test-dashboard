@@ -6,7 +6,7 @@ import {
   CreateTestRunBody,
   GetTestRunParams,
 } from "@workspace/api-zod";
-import { executeTestRun } from "../lib/testExecutor";
+import { executeTestRun, emitNewRun } from "../lib/testExecutor";
 
 const router: IRouter = Router();
 
@@ -28,6 +28,7 @@ router.get("/test-runs", async (req, res): Promise<void> => {
       testCaseId: testRunsTable.testCaseId,
       suiteRunId: testRunsTable.suiteRunId,
       status: testRunsTable.status,
+      triggeredBy: testRunsTable.triggeredBy,
       durationMs: testRunsTable.durationMs,
       startedAt: testRunsTable.startedAt,
       completedAt: testRunsTable.completedAt,
@@ -66,9 +67,22 @@ router.post("/test-runs", async (req, res): Promise<void> => {
     .values({
       testCaseId: parsed.data.testCaseId,
       status: "running",
+      triggeredBy: "manual",
       logs: "",
     })
     .returning();
+
+  const newRunPayload = {
+    id: run.id,
+    testCaseId: run.testCaseId,
+    testCaseTitle: testCase.title,
+    testCaseType: testCase.type,
+    triggeredBy: run.triggeredBy,
+    status: run.status,
+    startedAt: run.startedAt.toISOString(),
+  };
+
+  emitNewRun(newRunPayload);
 
   // Fire off execution asynchronously
   executeTestRun(run.id).catch((err) => {

@@ -3,6 +3,7 @@ import { Server as SocketServer } from "socket.io";
 import app from "./app";
 import { logger } from "./lib/logger";
 import { setSocketServer } from "./lib/testExecutor";
+import { startScheduler } from "./lib/scheduler";
 
 const rawPort = process.env["PORT"];
 
@@ -39,4 +40,5 @@ io.on("connection", (socket) => {
 
 httpServer.listen(port, () => {
   logger.info({ port }, "Server listening");
+  startScheduler();
 });

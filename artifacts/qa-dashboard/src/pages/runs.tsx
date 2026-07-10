@@ -1,13 +1,78 @@
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useListTestRuns } from "@workspace/api-client-react";
+import { getListTestRunsQueryKey } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { StatusBadge, TypeBadge } from "@/components/badges";
+import { StatusBadge, TypeBadge, TriggerBadge } from "@/components/badges";
 import { Button } from "@/components/ui/button";
 import { Clock } from "lucide-react";
+import { getSocket } from "@/lib/socket";
+import { cn } from "@/lib/utils";
+
+type RunItem = {
+  id: number;
+  testCaseId: number;
+  testCaseTitle?: string | null;
+  testCaseType?: string | null;
+  triggeredBy?: string | null;
+  status: string;
+  startedAt: string;
+  durationMs?: number | null;
+  isNew?: boolean;
+};
 
 export default function Runs() {
-  const { data: runs, isLoading } = useListTestRuns({ limit: 100 });
+  const queryClient = useQueryClient();
+  const { data: fetchedRuns, isLoading } = useListTestRuns({ limit: 100 });
+  const [liveRuns, setLiveRuns] = useState<RunItem[]>([]);
+  const initializedRef = useRef(false);
+
+  useEffect(() => {
+    if (fetchedRuns && !initializedRef.current) {
+      initializedRef.current = true;
+      setLiveRuns(fetchedRuns as RunItem[]);
+    }
+  }, [fetchedRuns]);
+
+  const invalidateList = useCallback(() => {
+    queryClient.invalidateQueries({ queryKey: getListTestRunsQueryKey() });
+  }, [queryClient]);
+
+  useEffect(() => {
+    const socket = getSocket();
+
+    const handleNew = (run: RunItem) => {
+      setLiveRuns((prev) => {
+        const updated = [{ ...run, isNew: true }, ...prev].slice(0, 100);
+        return updated;
+      });
+      setTimeout(() => {
+        setLiveRuns((prev) => prev.map((r) => r.id === run.id ? { ...r, isNew: false } : r));
+      }, 800);
+    };
+
+    const handleComplete = (data: { runId: number; status: string; durationMs: number }) => {
+      setLiveRuns((prev) =>
+        prev.map((r) =>
+          r.id === data.runId
+            ? { ...r, status: data.status, durationMs: data.durationMs }
+            : r
+        )
+      );
+      invalidateList();
+    };
+
+    socket.on("testRun:new", handleNew);
+    socket.on("testRun:complete", handleComplete);
+    return () => {
+      socket.off("testRun:new", handleNew);
+      socket.off("testRun:complete", handleComplete);
+    };
+  }, [invalidateList]);
+
+  const displayRuns = liveRuns.length > 0 ? liveRuns : (fetchedRuns as RunItem[] ?? []);
 
   return (
     <div className="space-y-6">
@@ -26,6 +91,7 @@ export default function Runs() {
               <TableRow>
                 <TableHead>Test Case</TableHead>
                 <TableHead>Type</TableHead>
+                <TableHead>Trigger</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Started</TableHead>
                 <TableHead>Duration</TableHead>
@@ -35,21 +101,33 @@ export default function Runs() {
             <TableBody>
               {isLoading ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">Loading runs...</TableCell>
+                  <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">Loading runs...</TableCell>
                 </TableRow>
-              ) : runs?.length === 0 ? (
+              ) : displayRuns.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">No test runs found</TableCell>
+                  <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">No test runs found</TableCell>
                 </TableRow>
               ) : (
-                runs?.map((run) => (
-                  <TableRow key={run.id}>
+                displayRuns.map((run) => (
+                  <TableRow
+                    key={run.id}
+                    className={cn(
+                      "transition-colors duration-200",
+                      run.isNew && "animate-slide-in"
+                    )}
+                  >
                     <TableCell className="font-medium">
                       <Link href={`/test-cases/${run.testCaseId}`} className="hover:underline">
                         {run.testCaseTitle || `Test #${run.testCaseId}`}
                       </Link>
                     </TableCell>
                     <TableCell>{run.testCaseType && <TypeBadge type={run.testCaseType} />}</TableCell>
+                    <TableCell>
+                      {run.triggeredBy === "scheduled"
+                        ? <TriggerBadge triggeredBy="scheduled" />
+                        : <span className="text-xs text-muted-foreground">Manual</span>
+                      }
+                    </TableCell>
                     <TableCell><StatusBadge status={run.status} /></TableCell>
                     <TableCell className="text-muted-foreground text-sm">{new Date(run.startedAt).toLocaleString()}</TableCell>
                     <TableCell>

@@ -617,7 +617,7 @@ components:
     # ── Test Run ──────────────────────────────────────────────────────────────
     TestRun:
       type: object
-      required: [id, testCaseId, status, startedAt]
+      required: [id, testCaseId, status, startedAt, triggeredBy]
       properties:
         id:
           type: integer
@@ -632,6 +632,9 @@ components:
         status:
           type: string
           enum: [running, pass, fail]
+        triggeredBy:
+          type: string
+          enum: [manual, scheduled]
         durationMs:
           type: ["integer", "null"]
         startedAt:
@@ -642,7 +645,7 @@ components:
 
     TestRunDetail:
       type: object
-      required: [id, testCaseId, status, startedAt, logs]
+      required: [id, testCaseId, status, startedAt, logs, triggeredBy]
       properties:
         id:
           type: integer
@@ -655,6 +658,9 @@ components:
         status:
           type: string
           enum: [running, pass, fail]
+        triggeredBy:
+          type: string
+          enum: [manual, scheduled]
         logs:
           type: string
         durationMs:

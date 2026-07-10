@@ -10,6 +10,7 @@ export const testRunsTable = pgTable("test_runs", {
     .references(() => testCasesTable.id, { onDelete: "cascade" }),
   suiteRunId: text("suite_run_id"), // null for standalone runs; UUID for suite runs
   status: text("status").notNull().default("running"), // 'running' | 'pass' | 'fail'
+  triggeredBy: text("triggered_by").notNull().default("manual"), // 'manual' | 'scheduled'
   logs: text("logs").notNull().default(""),
   durationMs: integer("duration_ms"),
   startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),

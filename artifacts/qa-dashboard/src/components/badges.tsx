@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
-import { Activity, CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, XCircle, Calendar } from "lucide-react";
 
 export function StatusBadge({ status }: { status: string }) {
   switch (status) {
@@ -20,8 +20,11 @@ export function StatusBadge({ status }: { status: string }) {
       );
     case "running":
       return (
-        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-400 dark:border-amber-800 gap-1 pr-2">
-          <Activity className="w-3 h-3 animate-pulse" />
+        <Badge variant="outline" className="bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950 dark:text-amber-400 dark:border-amber-800 gap-1.5 pr-2">
+          <span className="relative flex h-2.5 w-2.5">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-amber-500" />
+          </span>
           Running
         </Badge>
       );
@@ -34,6 +37,16 @@ export function StatusBadge({ status }: { status: string }) {
     default:
       return <Badge variant="outline">{status}</Badge>;
   }
+}
+
+export function TriggerBadge({ triggeredBy }: { triggeredBy?: string | null }) {
+  if (!triggeredBy || triggeredBy === "manual") return null;
+  return (
+    <Badge variant="outline" className="text-violet-600 border-violet-200 bg-violet-50 dark:text-violet-400 dark:border-violet-800 dark:bg-violet-950 gap-1 pr-2 text-[10px] py-0">
+      <Calendar className="w-2.5 h-2.5" />
+      Auto
+    </Badge>
+  );
 }
 
 export function PriorityBadge({ priority }: { priority: string }) {
@@ -60,4 +73,16 @@ export function TypeBadge({ type }: { type: string }) {
     default:
       return <Badge variant="outline">{type}</Badge>;
   }
+}
+
+export function LiveIndicator({ className }: { className?: string }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400", className)}>
+      <span className="relative flex h-2 w-2">
+        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+      </span>
+      Live
+    </span>
+  );
 }

@@ -7,6 +7,7 @@
  */
 import type { TestCase } from './testCase';
 import type { TestRunDetailStatus } from './testRunDetailStatus';
+import type { TestRunDetailTriggeredBy } from './testRunDetailTriggeredBy';
 
 export interface TestRunDetail {
   id: number;
@@ -15,6 +16,7 @@ export interface TestRunDetail {
   /** @nullable */
   suiteRunId?: string | null;
   status: TestRunDetailStatus;
+  triggeredBy: TestRunDetailTriggeredBy;
   logs: string;
   /** @nullable */
   durationMs?: number | null;

@@ -1,0 +1,24 @@
+Enhance the QA Test Automation Dashboard to feel "alive" — both visually dynamic and continuously active in the background.
+
+PART 1: AUTO-RUNNING TESTS IN THE BACKGROUND
+
+- Set up a background scheduler (using node-cron or a simple setInterval loop) that automatically triggers a random test case or suite to run every 3-5 minutes, even with no user interaction
+- These auto-runs should behave exactly like manual runs — real execution, real pass/fail results, logged to Test Run history, broadcast via WebSocket so the dashboard updates live for anyone viewing it
+- Add a small "Auto-run" or "Scheduled" tag on runs that were triggered automatically, distinct from manually triggered ones, so it's clear this is a live system without looking fake
+- Make sure this doesn't spam too many entries — cap it so the Recent Runs list stays clean and readable (e.g., keep last 30-40 runs, auto-prune older ones)
+
+PART 2: VISUALLY DYNAMIC / LIVE-FEELING UI
+
+- Dashboard stat cards (Pass Rate, Tests Run Today, etc.) should animate smoothly when numbers change — count-up/count-down transitions, not instant jumps
+- Add a subtle pulsing "Live" indicator (small green dot with a soft pulse animation) near the dashboard header or near real-time elements, similar to a live broadcast indicator
+- When a test is running, the status badge should show a smooth animated spinner/pulse (not just static "Running" text)
+- Recent Runs table/feed should animate new entries sliding in at the top when a new run completes, rather than just appearing instantly
+- Chart (pass/fail trend) should smoothly transition/redraw when new data points come in, rather than snapping
+- Use subtle micro-interactions on hover (cards lifting slightly, buttons having smooth transitions) to make the whole UI feel polished and responsive
+
+IMPORTANT:
+- Keep all animations subtle and professional — this should look like a well-built enterprise tool, not flashy or gimmicky
+- Do not break any existing functionality (manual Run Test button, test case CRUD, suite management) while adding this
+- Test that the WebSocket connection handles both auto-triggered and manual runs cleanly without conflicts
+
+Implement step by step: first the background auto-run scheduler and WebSocket broadcast for it, then verify auto-runs appear correctly in history, then layer in the UI animations on top.

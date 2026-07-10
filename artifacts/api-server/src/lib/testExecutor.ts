@@ -21,6 +21,20 @@ function emitComplete(runId: number, status: "pass" | "fail", durationMs: number
   }
 }
 
+export function emitNewRun(run: {
+  id: number;
+  testCaseId: number;
+  testCaseTitle: string;
+  testCaseType: string;
+  triggeredBy: string;
+  status: string;
+  startedAt: string;
+}) {
+  if (io) {
+    io.emit("testRun:new", run);
+  }
+}
+
 async function executeApiTest(
   runId: number,
   targetUrl: string,

@@ -310,6 +310,7 @@ export const RunTestSuiteResponseItem = zod.object({
   "testCaseType": zod.string().nullish(),
   "suiteRunId": zod.string().nullish(),
   "status": zod.enum(['running', 'pass', 'fail']),
+  "triggeredBy": zod.enum(['manual', 'scheduled']),
   "durationMs": zod.number().nullish(),
   "startedAt": zod.coerce.date(),
   "completedAt": zod.string().nullish()
@@ -332,6 +333,7 @@ export const ListTestRunsResponseItem = zod.object({
   "testCaseType": zod.string().nullish(),
   "suiteRunId": zod.string().nullish(),
   "status": zod.enum(['running', 'pass', 'fail']),
+  "triggeredBy": zod.enum(['manual', 'scheduled']),
   "durationMs": zod.number().nullish(),
   "startedAt": zod.coerce.date(),
   "completedAt": zod.string().nullish()
@@ -353,6 +355,7 @@ export const CreateTestRunResponse = zod.object({
   "testCaseType": zod.string().nullish(),
   "suiteRunId": zod.string().nullish(),
   "status": zod.enum(['running', 'pass', 'fail']),
+  "triggeredBy": zod.enum(['manual', 'scheduled']),
   "durationMs": zod.number().nullish(),
   "startedAt": zod.coerce.date(),
   "completedAt": zod.string().nullish()
@@ -383,6 +386,7 @@ export const GetTestRunResponse = zod.object({
 }).optional(),
   "suiteRunId": zod.string().nullish(),
   "status": zod.enum(['running', 'pass', 'fail']),
+  "triggeredBy": zod.enum(['manual', 'scheduled']),
   "logs": zod.string(),
   "durationMs": zod.number().nullish(),
   "startedAt": zod.coerce.date(),
@@ -407,6 +411,7 @@ export const GetDashboardStatsResponse = zod.object({
   "testCaseType": zod.string().nullish(),
   "suiteRunId": zod.string().nullish(),
   "status": zod.enum(['running', 'pass', 'fail']),
+  "triggeredBy": zod.enum(['manual', 'scheduled']),
   "durationMs": zod.number().nullish(),
   "startedAt": zod.coerce.date(),
   "completedAt": zod.string().nullish()

@@ -170,6 +170,14 @@ export const TestRunStatus = {
   fail: 'fail',
 } as const;
 
+export type TestRunTriggeredBy = typeof TestRunTriggeredBy[keyof typeof TestRunTriggeredBy];
+
+
+export const TestRunTriggeredBy = {
+  manual: 'manual',
+  scheduled: 'scheduled',
+} as const;
+
 export interface TestRun {
   id: number;
   testCaseId: number;
@@ -180,6 +188,7 @@ export interface TestRun {
   /** @nullable */
   suiteRunId?: string | null;
   status: TestRunStatus;
+  triggeredBy: TestRunTriggeredBy;
   /** @nullable */
   durationMs?: number | null;
   startedAt: string;
@@ -196,6 +205,14 @@ export const TestRunDetailStatus = {
   fail: 'fail',
 } as const;
 
+export type TestRunDetailTriggeredBy = typeof TestRunDetailTriggeredBy[keyof typeof TestRunDetailTriggeredBy];
+
+
+export const TestRunDetailTriggeredBy = {
+  manual: 'manual',
+  scheduled: 'scheduled',
+} as const;
+
 export interface TestRunDetail {
   id: number;
   testCaseId: number;
@@ -203,6 +220,7 @@ export interface TestRunDetail {
   /** @nullable */
   suiteRunId?: string | null;
   status: TestRunDetailStatus;
+  triggeredBy: TestRunDetailTriggeredBy;
   logs: string;
   /** @nullable */
   durationMs?: number | null;

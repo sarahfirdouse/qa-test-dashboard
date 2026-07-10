@@ -6,6 +6,7 @@
  * OpenAPI spec version: 0.1.0
  */
 import type { TestRunStatus } from './testRunStatus';
+import type { TestRunTriggeredBy } from './testRunTriggeredBy';
 
 export interface TestRun {
   id: number;
@@ -17,6 +18,7 @@ export interface TestRun {
   /** @nullable */
   suiteRunId?: string | null;
   status: TestRunStatus;
+  triggeredBy: TestRunTriggeredBy;
   /** @nullable */
   durationMs?: number | null;
   startedAt: Date;
